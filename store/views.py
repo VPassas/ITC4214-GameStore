@@ -6,6 +6,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from .models import Game, Category, Rating, Like
 from . import cart as cart_helper
+from . import recommend
 
 
 def home(request):
@@ -41,6 +42,7 @@ def game_detail(request, id):
         "user_score": user_score,
         "like_count": game.likes.count(),
         "user_liked": user_liked,
+        "similar_games": recommend.similar_to(game),
     }
     return render(request, "store/game_detail.html", context)
 

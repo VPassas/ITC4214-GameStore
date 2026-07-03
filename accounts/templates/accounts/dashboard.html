@@ -20,6 +20,12 @@
     </div>
   </div>
 
+  <!-- personalized recommendations based on what the user liked or rated highly -->
+  {% if recommended %}
+    <h2 class="h4 mb-3">Recommended for you</h2>
+    {% include "store/_game_grid.html" with games=recommended %}
+  {% endif %}
+
   <h2 class="h4 mb-3">Recently viewed</h2>
   {% if recently_viewed %}
   <!-- Recently viewed games -->

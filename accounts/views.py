@@ -3,6 +3,7 @@ from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.decorators import login_required
 from store.models import Game
+from store.recommend import recommend_for
 from .forms import ProfileForm
 
 
@@ -26,7 +27,11 @@ def dashboard(request):
     # get the games in one query and then reorder them to be newest first
     games_by_id = {game.id: game for game in Game.objects.filter(id__in=viewed_ids)}
     recently_viewed = [games_by_id[i] for i in viewed_ids if i in games_by_id]
-    return render(request, "accounts/dashboard.html", {"recently_viewed": recently_viewed})
+    context = {
+        "recently_viewed": recently_viewed,
+        "recommended": recommend_for(request.user),
+    }
+    return render(request, "accounts/dashboard.html", context)
 
 
 @login_required   # only logged in users can reach this page

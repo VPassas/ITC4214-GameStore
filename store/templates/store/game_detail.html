@@ -59,6 +59,13 @@
       {% endif %}
     </div>
   </div>
+
+  <!-- content based recommendations, other games in the same category -->
+  {% if similar_games %}
+    <hr class="my-4">
+    <h2 class="h4 mb-3">Similar games</h2>
+    {% include "store/_game_grid.html" with games=similar_games %}
+  {% endif %}
 {% endblock %}
 
 {% block extra_js %}

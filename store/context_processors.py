@@ -1,5 +1,6 @@
 from .models import Category
 from . import cart as cart_helper
+from . import roles
 
 
 def categories(request):
@@ -10,3 +11,12 @@ def categories(request):
 def cart(request):
     """makes the cart item count available to every template through the navbar"""
     return {"cart_count": cart_helper.count(request.session)}
+
+
+def user_roles(request):
+    """make visible the current user's role flags to every template so the navbar can show the right links"""
+    return {
+        "is_owner": roles.is_owner(request.user),
+        "is_employee": roles.is_employee(request.user),
+        "is_staff_member": roles.is_staff_member(request.user),
+    }

@@ -36,6 +36,10 @@ class Game(models.Model):
     image = models.ImageField(upload_to="games/", blank=True, null=True)
     stock = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
+    # the employee/owner who manages this game; SET_NULL so deleting a user doesn't delete their games
+    created_by = models.ForeignKey(
+        User, on_delete=models.SET_NULL, null=True, blank=True, related_name="games_created"
+    )
 
     def __str__(self):
         return self.title

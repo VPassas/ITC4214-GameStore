@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Store Admin - Game Store{% endblock %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1>Store Admin</h1>
+    <a href="{% url 'store:panel_create' %}" class="btn btn-success">+ Add game</a>
+  </div>
+  <!-- owner message -->
+  <p class="text-muted">
+    {% if is_owner %}You are the owner — you can manage every game.
+    {% else %}You can edit only the games you created.{% endif %}
+  </p>
+  <!-- table of games -->
+  <table class="table align-middle">
+    <thead>
+      <tr>
+        <th>Title</th><th>Category</th><th>Price</th><th>Stock</th><th>Created by</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for game in games %}
+        <tr>
+          <td><a href="{% url 'store:game_detail' game.id %}">{{ game.title }}</a></td>
+          <td>{{ game.category.name }}</td>
+          <td>${{ game.price }}</td>
+          <td>{{ game.stock }}</td>
+          <td>{{ game.created_by.username|default:"—" }}</td>
+          <td class="text-end">
+            {% if game.editable %}
+              <a href="{% url 'store:panel_edit' game.id %}" class="btn btn-sm btn-outline-primary">Edit</a>
+              <a href="{% url 'store:panel_delete' game.id %}" class="btn btn-sm btn-outline-danger">Delete</a>
+            {% else %}
+              <span class="text-muted small">read-only</span>
+            {% endif %}
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="text-muted">No games yet. Add your first one!</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock %}

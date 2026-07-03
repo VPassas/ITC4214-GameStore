@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+
+{% block title %}Delete {{ game.title }} - Game Store{% endblock %}
+
+{% block content %}
+  <h1 class="mb-4">Delete game</h1>
+
+  <p>Are you sure you want to delete <strong>{{ game.title }}</strong>? This cannot be undone.</p>
+
+  <!-- POST so a delete will not happen just by visiting a link -->
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, delete it</button>
+    <a href="{% url 'store:panel_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+{% endblock %}

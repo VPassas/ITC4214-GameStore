@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+
+{% block title %}{{ heading }} - Game Store{% endblock %}
+
+{% block content %}
+  <h1 class="mb-4">{{ heading }}</h1>
+
+  <!-- enctype is required so the image file uploads -->
+  <form method="post" enctype="multipart/form-data" class="col-md-7">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="{% url 'store:panel_list' %}" class="btn btn-outline-secondary">Cancel</a>
+  </form>
+{% endblock %}

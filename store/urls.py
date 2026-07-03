@@ -1,5 +1,6 @@
 from django.urls import path
 from . import views
+from . import staff_views
 
 # refer to these urls as "store:home" to avoid name collisions with other apps
 app_name = "store"
@@ -15,4 +16,10 @@ urlpatterns = [
     path("cart/add/<int:id>/", views.cart_add, name="cart_add"),
     path("cart/remove/<int:id>/", views.cart_remove, name="cart_remove"),
     path("cart/checkout/", views.cart_checkout, name="cart_checkout"),
+
+    #  store admin panel (owner + employees)
+    path("manage/", staff_views.game_list, name="panel_list"),
+    path("manage/new/", staff_views.game_create, name="panel_create"),
+    path("manage/<int:id>/edit/", staff_views.game_edit, name="panel_edit"),
+    path("manage/<int:id>/delete/", staff_views.game_delete, name="panel_delete"),
 ]

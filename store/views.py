@@ -1,9 +1,11 @@
-from django.shortcuts import render, get_object_or_404
+from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.db.models import Q, Avg
+from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from .models import Game, Category, Rating, Like
+from . import cart as cart_helper
 
 
 def home(request):
@@ -121,3 +123,38 @@ def search(request):
         "max_price": max_price,
     }
     return render(request, "store/search.html", context)
+
+
+def cart_detail(request):
+    """Show the cart page. Every item with its quantity and subtotal, as well as the grand total."""
+    rows, total = cart_helper.items(request.session)
+    return render(request, "store/cart.html", {"rows": rows, "total": total})
+
+
+@require_POST
+def cart_add(request, id):
+    """add a single instance of a game to the cart and then go to the cart page."""
+    game = get_object_or_404(Game, id=id)
+    cart_helper.add(request.session, id)
+    messages.success(request, f"Added {game.title} to your cart.")
+    return redirect("store:cart_detail")
+
+
+@require_POST
+def cart_remove(request, id):
+    """remove a game from the cart and then reload the cart page"""
+    cart_helper.remove(request.session, id)
+    messages.info(request, "Item removed from your cart.")
+    return redirect("store:cart_detail")
+
+
+@require_POST
+def cart_checkout(request):
+    """Checkout. If the cart has items empty it and thank the user"""
+    rows, _ = cart_helper.items(request.session)   # only need to know if it's empty
+    if not rows:
+        messages.warning(request, "Your cart is empty.")
+        return redirect("store:cart_detail")
+    cart_helper.clear(request.session)
+    messages.success(request, "Thank you! Your order has been placed (simulated).")
+    return redirect("store:home")

@@ -19,6 +19,16 @@
       <p>{{ game.description }}</p>
       <p class="text-muted">In stock: {{ game.stock }}</p>
 
+      <!-- add to cart is a POST so it changes state safely -->
+      {% if game.stock > 0 %}
+        <form method="post" action="{% url 'store:cart_add' game.id %}" class="mb-3">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-primary">🛒 Add to cart</button>
+        </form>
+      {% else %}
+        <p class="text-danger fw-bold">Out of stock</p>
+      {% endif %}
+
       <!-- average rating and like count which is shown to everyone -->
       <p class="mb-2">
         ⭐ Average: <span id="avg">{{ average }}</span>/5

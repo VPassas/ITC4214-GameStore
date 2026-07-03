@@ -11,4 +11,8 @@ urlpatterns = [
     path("game/<int:id>/rate/", views.rate, name="rate"),
     path("game/<int:id>/like/", views.toggle_like, name="toggle_like"),
     path("category/<int:id>/", views.category_games, name="category_games"),
+    path("cart/", views.cart_detail, name="cart_detail"),
+    path("cart/add/<int:id>/", views.cart_add, name="cart_add"),
+    path("cart/remove/<int:id>/", views.cart_remove, name="cart_remove"),
+    path("cart/checkout/", views.cart_checkout, name="cart_checkout"),
 ]

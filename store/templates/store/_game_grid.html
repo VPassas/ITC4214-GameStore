@@ -1,22 +1,39 @@
 <!-- grid of game cards that can be reused -->
 <div class="row">
-  {% for game in games %} <!-- loop over games passed on to the template -->
-    <div class="col-md-4 mb-4">
-      <div class="card h-100">
-        {% if game.image %} <!-- if there is an image, include it-->
-          <img src="{{ game.image.url }}" class="card-img-top game-cover" alt="{{ game.title }}">
-        {% endif %}
-        <div class="card-body">
-          <h5 class="card-title">{{ game.title }}</h5>
-          <p class="card-text text-muted">
+  {% for game in games %} <!-- loop through games passed to the template -->
+    <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
+      <div class="card h-100 shadow-sm">
+        <!-- the cover image is clickable and leads to the detail page -->
+        <a href="{% url 'store:game_detail' game.id %}">
+          {% if game.image %}
+            <img src="{{ game.image.url }}" class="card-img-top game-cover" alt="{{ game.title }}">
+          {% else %}
+            <!-- placeholder keeps cards the same size when a game has no image yet -->
+            <div class="game-cover d-flex align-items-center justify-content-center bg-body-secondary text-muted">
+              No image
+            </div>
+          {% endif %}
+        </a>
+        <!-- card body -->
+        <div class="card-body d-flex flex-column">
+          <h5 class="card-title">
+            <a href="{% url 'store:game_detail' game.id %}" class="text-decoration-none card-title-link">{{ game.title }}</a>
+          </h5>
+          <p class="card-text text-muted small mb-2">
             {{ game.category.name }} · {{ game.get_platform_display }}
           </p>
-          <p class="fw-bold">${{ game.price }}</p>
-          <a href="{% url 'store:game_detail' game.id %}" class="btn btn-primary btn-sm">View details</a>
+          <p class="fw-bold mb-2">${{ game.price }}</p>
+          {% if game.stock == 0 %}
+            <span class="badge bg-secondary mb-2 align-self-start">Out of stock</span>
+          {% endif %}
+          <!-- mt-auto pushes the button to the bottom so all cards line up -->
+          <a href="{% url 'store:game_detail' game.id %}" class="btn btn-primary btn-sm mt-auto">View details</a>
         </div>
       </div>
     </div>
   {% empty %} <!-- failsafe if there are no games -->
-    <p>No games found.</p>
+    <div class="col-12">
+      <p class="text-muted">No games found.</p>
+    </div>
   {% endfor %}
 </div>

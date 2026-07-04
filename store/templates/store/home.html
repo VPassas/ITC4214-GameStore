@@ -3,6 +3,13 @@
 {% block title %}Home - Game Store{% endblock %} <!-- title for the page tab -->
 
 {% block content %}
-  <h1 class="mb-4">Games</h1>
+  <!-- hero banner -->
+  <div class="hero text-white p-5 mb-4 rounded-3">
+    <h1 class="display-5 fw-bold">Welcome to the Game Store</h1>
+    <p class="col-md-8 fs-5">Discover the latest games across PC, PlayStation, Xbox and Nintendo Switch. Browse by category, search with filters, and build your cart.</p>
+    <a href="{% url 'store:search' %}" class="btn btn-light btn-lg">Browse all games</a>
+  </div>
+
+  <h2 class="h4 mb-3 section-heading">Our games</h2>
   {% include "store/_game_grid.html" %} <!-- include the game grid template -->
 {% endblock %}

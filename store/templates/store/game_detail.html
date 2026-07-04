@@ -3,31 +3,49 @@
 {% block title %}{{ game.title }} - Game Store{% endblock %}
 
 {% block content %}
-  <a href="{% url 'store:home' %}" class="btn btn-outline-secondary mb-3">&larr; Back to games</a>
+  <!-- breadcrumb: Home > Category > Sub-category > this game -->
+  <nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item"><a href="{% url 'store:home' %}">Home</a></li>
+      {% if game.category.parent %}
+        <li class="breadcrumb-item"><a href="{% url 'store:category_games' game.category.parent.id %}">{{ game.category.parent.name }}</a></li>
+      {% endif %}
+      <li class="breadcrumb-item"><a href="{% url 'store:category_games' game.category.id %}">{{ game.category.name }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">{{ game.title }}</li>
+    </ol>
+  </nav>
 
-  <div class="row">
-    <div class="col-md-5 mb-3">
+  <div class="row g-4">
+    <div class="col-md-5">
       {% if game.image %}
         <img src="{{ game.image.url }}" class="img-fluid rounded game-cover-detail" alt="{{ game.title }}">
+      {% else %}
+        <div class="game-cover-detail d-flex align-items-center justify-content-center bg-body-secondary text-muted rounded" style="height: 300px;">No image</div>
       {% endif %}
     </div>
-    <!-- game details-->
+
+    <!-- game details -->
     <div class="col-md-7">
-      <h1>{{ game.title }}</h1>
-      <p class="text-muted">{{ game.category.name }} · {{ game.get_platform_display }}</p>
-      <p class="fs-4 fw-bold">${{ game.price }}</p>
+      <h1 class="mb-2">{{ game.title }}</h1>
+      <p class="mb-3">
+        <span class="badge bg-secondary">{{ game.get_platform_display }}</span>
+        <a href="{% url 'store:category_games' game.category.id %}" class="badge bg-danger text-decoration-none">{{ game.category.name }}</a>
+      </p>
+      <p class="fs-3 fw-bold text-warning">${{ game.price }}</p>
       <p>{{ game.description }}</p>
-      <p class="text-muted">In stock: {{ game.stock }}</p>
 
       <!-- add to cart is a POST so it changes state safely -->
       {% if game.stock > 0 %}
+        <p class="text-success mb-2"><strong>In stock</strong> — {{ game.stock }} available</p>
         <form method="post" action="{% url 'store:cart_add' game.id %}" class="mb-3">
           {% csrf_token %}
-          <button type="submit" class="btn btn-primary">🛒 Add to cart</button>
+          <button type="submit" class="btn btn-primary btn-lg">🛒 Add to cart</button>
         </form>
       {% else %}
-        <p class="text-danger fw-bold">Out of stock</p>
+        <p><span class="badge bg-secondary fs-6">Out of stock</span></p>
       {% endif %}
+
+      <hr>
 
       <!-- average rating and like count which is shown to everyone -->
       <p class="mb-2">
@@ -63,7 +81,7 @@
   <!-- content based recommendations, other games in the same category -->
   {% if similar_games %}
     <hr class="my-4">
-    <h2 class="h4 mb-3">Similar games</h2>
+    <h2 class="h4 mb-3 section-heading">Similar games</h2>
     {% include "store/_game_grid.html" with games=similar_games %}
   {% endif %}
 {% endblock %}

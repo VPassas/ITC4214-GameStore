@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-bs-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -9,12 +9,17 @@
   <!-- our own site-wide styles -->
   {% load static %}
   <link href="{% static 'css/style.css' %}" rel="stylesheet">
+  <!-- favicon  -->
+  <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
 </head>
 <body>
   <!--navbar -->
   <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
     <div class="container">
-      <a class="navbar-brand" href="{% url 'store:home' %}">🎮 Game Store</a>
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'store:home' %}">
+        <img src="{% static 'img/logo.png' %}" alt="Game Store logo" height="40">
+        <span>Game Store</span>
+      </a>
       <!-- toggle button-->
       <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
               aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,7 +37,7 @@
           <li class="nav-item"><a class="nav-link" href="{% url 'store:home' %}">Home</a></li>
           <li class="nav-item">
             <a class="nav-link" href="{% url 'store:cart_detail' %}">
-              🛒 Cart{% if cart_count %} <span class="badge bg-primary">{{ cart_count }}</span>{% endif %}
+              Cart{% if cart_count %} <span class="badge bg-primary">{{ cart_count }}</span>{% endif %}
             </a>
           </li>
           <!-- categories dropdown -->
@@ -87,6 +92,14 @@
     {% endfor %}
     {% block content %}{% endblock %}
   </main>
+
+  <!-- site footer -->
+  <footer class="bg-dark text-light py-4 mt-4">
+    <div class="container text-center">
+      <p class="mb-1"> Game Store </p>
+      <p class="mb-0 small text-secondary">Built with Django &amp; Bootstrap · Prices are simulated, no real purchases are made.</p>
+    </div>
+  </footer>
 
   <!-- bootstrap JS bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

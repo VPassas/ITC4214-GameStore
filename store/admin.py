@@ -4,7 +4,8 @@ from .models import Category, Game, Rating, Like
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-    list_display = ("name",)
+    list_display = ("name", "parent")
+    list_filter = ("parent",)
 
 
 @admin.register(Game)

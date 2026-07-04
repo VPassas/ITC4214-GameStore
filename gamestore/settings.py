@@ -120,6 +120,8 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+# site-wide static files (global CSS) live here, separate from app-specific static
+STATICFILES_DIRS = [BASE_DIR / 'static']
 
 # user uploaded files like game cover images go into media/games/
 MEDIA_URL = 'media/'

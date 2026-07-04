@@ -84,10 +84,16 @@ def toggle_like(request, id):
 
 
 def category_games(request, id):
-    """show all games in one category"""
+    """Show games in a category. For a top level category this contains games in all of its sub-categories, while for a sub-category it just includesthat one's games"""
     category = get_object_or_404(Category, id=id)
-    games = category.games.all()  # uses related_name="games" on the ForeignKey
-    return render(request, "store/category.html", {"category": category, "games": games})
+    # match games whose category is this one or whose category's parent is this one
+    games = Game.objects.filter(Q(category=category) | Q(category__parent=category))
+    context = {
+        "category": category,
+        "games": games,
+        "subcategories": category.subcategories.all(),  # for links on a top-level page
+    }
+    return render(request, "store/category.html", context)
 
 
 def search(request):
@@ -106,7 +112,8 @@ def search(request):
         # either the title or description contains the query
         games = games.filter(Q(title__icontains=q) | Q(description__icontains=q))
     if category_id:
-        games = games.filter(category_id=category_id)
+        # match the category itself or its parent so that choosing a top level filter includes its sub-categories as well
+        games = games.filter(Q(category_id=category_id) | Q(category__parent_id=category_id))
     if platform:
         games = games.filter(platform=platform)
     if min_price:
@@ -153,7 +160,7 @@ def cart_remove(request, id):
 @require_POST
 def cart_checkout(request):
     """Checkout. If the cart has items empty it and thank the user"""
-    rows, _ = cart_helper.items(request.session)   # only need to know if it's empty
+    rows, _ = cart_helper.items(request.session)   # only need to know if it is empty
     if not rows:
         messages.warning(request, "Your cart is empty.")
         return redirect("store:cart_detail")

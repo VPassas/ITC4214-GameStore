@@ -3,6 +3,16 @@
 {% block title %}{{ category.name }} - Game Store{% endblock %} <!-- title for the page tab -->
 
 {% block content %}
-  <h1 class="mb-4">{{ category.name }}</h1> <!-- heading for the category page -->
+  <h1 class="mb-3">{{ category.name }}</h1> <!-- heading for the category page -->
+
+  <!-- if this is a parent category thenr its sub-categories are quick filters -->
+  {% if subcategories %}
+    <div class="mb-4">
+      {% for sub in subcategories %}
+        <a href="{% url 'store:category_games' sub.id %}" class="btn btn-outline-secondary btn-sm me-1 mb-1">{{ sub.name }}</a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
   {% include "store/_game_grid.html" %} <!-- include the game grid template -->
 {% endblock %}

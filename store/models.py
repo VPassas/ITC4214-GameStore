@@ -3,14 +3,22 @@ from django.contrib.auth.models import User
 
 
 class Category(models.Model):
-    """A game category, e.g. Action, RPG, Sports."""
+    """A game category, e.g. Action, RPG, Sports.
+    A category can be top level (if the parent is empty) or a sub-category that points to its parent. This allows one table to keep both levels."""
+    
     name = models.CharField(max_length=100)
+    parent = models.ForeignKey(
+        "self", on_delete=models.CASCADE, null=True, blank=True, related_name="subcategories"
+    )
 
     class Meta:
         # without this the admin would see "Categorys", due to how Django makes words plural by itself
         verbose_name_plural = "Categories"
 
     def __str__(self):
+        # show "Parent > Child" for sub-categories so dropdowns/admin are clear
+        if self.parent:
+            return f"{self.parent.name} › {self.name}"
         return self.name
 
 
@@ -36,7 +44,7 @@ class Game(models.Model):
     image = models.ImageField(upload_to="games/", blank=True, null=True)
     stock = models.PositiveIntegerField(default=0)
     created_at = models.DateTimeField(auto_now_add=True)
-    # the employee/owner who manages this game; SET_NULL so deleting a user doesn't delete their games
+    # the employee/owner who manages this game. SET_NULL is used so deleting a user does not delete their games
     created_by = models.ForeignKey(
         User, on_delete=models.SET_NULL, null=True, blank=True, related_name="games_created"
     )

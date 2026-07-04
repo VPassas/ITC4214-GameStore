@@ -4,8 +4,9 @@ from . import roles
 
 
 def categories(request):
-    """base.html needs to know about all categories, since the navbar is shared we cannot have view for it, instead, this contest processor was created to pass the categories to all templates"""
-    return {"categories": Category.objects.all()}
+    """base.html needs to know about all categories, since the navbar is shared we cannot have view for it, instead, this contest processor was created to pass the categories to all templates. We return only the top-level ones and prefetch their sub-categories so the navbar dropdown can nest them in one query."""
+    top_level = Category.objects.filter(parent__isnull=True).prefetch_related("subcategories")
+    return {"categories": top_level}
 
 
 def cart(request):

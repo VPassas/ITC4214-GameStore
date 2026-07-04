@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Access denied - Game Store{% endblock %}
+{% block content %}
+  <div class="text-center py-5">
+    <h1 class="display-3">403</h1>
+    <p class="lead">You don't have permission to view this page.</p>
+    <p class="text-muted">This area is for staff only. If you think this is a mistake, contact the store owner.</p>
+    <a href="{% url 'store:home' %}" class="btn btn-primary mt-2">Back to the store</a>
+  </div>
+{% endblock %}

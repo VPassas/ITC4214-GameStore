@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+
+{% block title %}Page not found - Game Store{% endblock %}
+
+{% block content %}
+  <div class="text-center py-5">
+    <h1 class="display-3">404</h1>
+    <p class="lead">Oops — the page or game you're looking for isn't available.</p>
+    <p class="text-muted">It may have been removed, or the address might be wrong.</p>
+    <a href="{% url 'store:home' %}" class="btn btn-primary mt-2">Back to the store</a>
+  </div>
+{% endblock %}

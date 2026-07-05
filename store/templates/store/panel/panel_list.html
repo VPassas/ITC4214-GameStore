@@ -4,7 +4,7 @@
 
 {% block content %}
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1>Store Admin</h1>
+    <h1 class="section-heading">Store Admin</h1>
     <a href="{% url 'store:panel_create' %}" class="btn btn-success">+ Add game</a>
   </div>
   <!-- owner message -->
@@ -19,6 +19,7 @@
         <th>Title</th><th>Category</th><th>Price</th><th>Stock</th><th>Created by</th><th></th>
       </tr>
     </thead>
+    <!-- loop through the games and show them in a table -->
     <tbody>
       {% for game in games %}
         <tr>

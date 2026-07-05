@@ -4,7 +4,7 @@
 
 {% block content %}
   <h1 class="mb-4">Welcome back, {{ user.username }}!</h1>
-
+<!-- show the user's account info -->
   <div class="row">
     <div class="col-md-5">
       <div class="card mb-4">
@@ -22,11 +22,11 @@
 
   <!-- personalized recommendations based on what the user liked or rated highly -->
   {% if recommended %}
-    <h2 class="h4 mb-3">Recommended for you</h2>
+    <h2 class="h4 mb-3 section-heading">Recommended for you</h2>
     {% include "store/_game_grid.html" with games=recommended %}
   {% endif %}
 
-  <h2 class="h4 mb-3">Recently viewed</h2>
+  <h2 class="h4 mb-3 section-heading">Recently viewed</h2>
   {% if recently_viewed %}
   <!-- Recently viewed games -->
     {% include "store/_game_grid.html" with games=recently_viewed %}

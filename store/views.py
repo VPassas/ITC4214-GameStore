@@ -5,6 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from .models import Game, Category, Rating, Like
+from .forms import GameSearchForm
 from . import cart as cart_helper
 from . import recommend
 
@@ -84,58 +85,31 @@ def toggle_like(request, id):
 
 
 def category_games(request, id):
-    """Show games in a category. For a top level category this contains games in all of its sub-categories, while for a sub-category it just includesthat one's games"""
+    """show games in a category. For a top level category this also has games in all of its sub-categories, while for a sub-category it just includesthat one's games"""
     category = get_object_or_404(Category, id=id)
     # match games whose category is this one or whose category's parent is this one
     games = Game.objects.filter(Q(category=category) | Q(category__parent=category))
     context = {
         "category": category,
         "games": games,
-        "subcategories": category.subcategories.all(),  # for links on a top-level page
+        "subcategories": category.subcategories.all(),  # for links on a top level page
     }
     return render(request, "store/category.html", context)
 
 
 def search(request):
-    """Search games by title and or description and apply filters (category, platform, price range). This works by reading the options from the URL (GET)"""
+    """search games using GameSearchForm (title/description text and category, platform and price filters).
+    The same form and filter_queryset is used by the store admin panel as well"""
+    form = GameSearchForm(request.GET or None)   # bound with whatever filters are in the URL
     games = Game.objects.all()
-
-    # read the search box and filters from the URL query string (?q=...&category=...)
-    q = request.GET.get("q", "")
-    category_id = request.GET.get("category", "")
-    platform = request.GET.get("platform", "")
-    min_price = request.GET.get("min_price", "")
-    max_price = request.GET.get("max_price", "")
-
-    # apply each filter if the user actually provided it
-    if q:
-        # either the title or description contains the query
-        games = games.filter(Q(title__icontains=q) | Q(description__icontains=q))
-    if category_id:
-        # match the category itself or its parent so that choosing a top level filter includes its sub-categories as well
-        games = games.filter(Q(category_id=category_id) | Q(category__parent_id=category_id))
-    if platform:
-        games = games.filter(platform=platform)
-    if min_price:
-        games = games.filter(price__gte=min_price)   # gte = greater than or equal
-    if max_price:
-        games = games.filter(price__lte=max_price)   # lte = less than or equal
-
-    context = {
-        "games": games,
-        "platforms": Game.PLATFORM_CHOICES,
-        # send the chosen values back so the form stays filled in
-        "q": q,
-        "selected_category": category_id,
-        "selected_platform": platform,
-        "min_price": min_price,
-        "max_price": max_price,
-    }
-    return render(request, "store/search.html", context)
+    if form.is_valid():
+        games = form.filter_queryset(games)
+    # the bound form keeps the user's chosen values, so no need to pass them back by hand
+    return render(request, "store/search.html", {"form": form, "games": games})
 
 
 def cart_detail(request):
-    """Show the cart page. Every item with its quantity and subtotal, as well as the grand total."""
+    """show the cart page. Every item with its quantity and subtotal as well as the grand total."""
     rows, total = cart_helper.items(request.session)
     return render(request, "store/cart.html", {"rows": rows, "total": total})
 

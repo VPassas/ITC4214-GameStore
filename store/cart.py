@@ -27,6 +27,17 @@ def remove(session, game_id):
     session.modified = True
 
 
+def set_quantity(session, game_id, quantity):
+    """set the exact quantity for a game. if it drops to 0 or below remove it from the cart"""
+    cart = _get_cart(session)
+    key = str(game_id)
+    if quantity > 0:
+        cart[key] = quantity
+    else:
+        cart.pop(key, None)
+    session.modified = True
+
+
 def clear(session):
     """empty the whole cart (used after checkout)"""
     session[CART_SESSION_KEY] = {}

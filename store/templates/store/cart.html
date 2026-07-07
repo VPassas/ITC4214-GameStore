@@ -24,7 +24,14 @@
               <a href="{% url 'store:game_detail' row.game.id %}">{{ row.game.title }}</a>
             </td>
             <td>${{ row.game.price }}</td>
-            <td>{{ row.quantity }}</td>
+            <td>
+              <!-- change quantity by setting the exact number then Update (0 removes it) -->
+              <form method="post" action="{% url 'store:cart_update' row.game.id %}" class="d-flex" style="max-width: 150px;">
+                {% csrf_token %}
+                <input type="number" name="quantity" value="{{ row.quantity }}" min="0" class="form-control form-control-sm me-1">
+                <button type="submit" class="btn btn-outline-secondary btn-sm">Update</button>
+              </form>
+            </td>
             <td>${{ row.subtotal }}</td>
             <td>
               <!-- remove is a POST so it can not be triggered by just visiting a link -->

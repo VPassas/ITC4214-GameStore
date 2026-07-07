@@ -15,6 +15,7 @@ urlpatterns = [
     path("cart/", views.cart_detail, name="cart_detail"),
     path("cart/add/<int:id>/", views.cart_add, name="cart_add"),
     path("cart/remove/<int:id>/", views.cart_remove, name="cart_remove"),
+    path("cart/update/<int:id>/", views.cart_update, name="cart_update"),
     path("cart/checkout/", views.cart_checkout, name="cart_checkout"),
 
     #  store admin panel (owner + employees)

@@ -132,6 +132,18 @@ def cart_remove(request, id):
 
 
 @require_POST
+def cart_update(request, id):
+    """set the quantity of a game in the cart from the number input on the cart page."""
+    try:
+        quantity = int(request.POST.get("quantity", 1))
+    except ValueError:
+        quantity = 1
+    cart_helper.set_quantity(request.session, id, quantity)
+    messages.success(request, "Cart updated.")
+    return redirect("store:cart_detail")
+
+
+@require_POST
 def cart_checkout(request):
     """Checkout. If the cart has items empty it and thank the user"""
     rows, _ = cart_helper.items(request.session)   # only need to know if it is empty

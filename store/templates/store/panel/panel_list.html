@@ -12,11 +12,36 @@
     {% if is_owner %}You are the owner - you can manage every game.
     {% else %}You can edit only the games you created.{% endif %}
   </p>
+
+  <!-- search / filter bar so many games stay manageable -->
+  <form method="get" class="row g-2 mb-3">
+    <!-- keep the current sort when submitting a new search -->
+    <input type="hidden" name="sort" value="{{ current_sort }}">
+    <input type="hidden" name="dir" value="{{ current_dir }}">
+    <div class="col-md-4">{{ form.q }}</div>
+    <div class="col-md-3">{{ form.category }}</div>
+    <div class="col-md-2">{{ form.platform }}</div>
+    <div class="col-md-3">
+      <button type="submit" class="btn btn-primary">Search</button>
+      <a href="{% url 'store:panel_list' %}" class="btn btn-outline-secondary">Clear</a>
+    </div>
+  </form>
+  <p class="text-muted small">{{ games|length }} game{{ games|length|pluralize }}</p>
+
   <!-- table of games -->
   <table class="table align-middle">
     <thead>
       <tr>
-        <th>Title</th><th>Category</th><th>Price</th><th>Stock</th><th>Created by</th><th></th>
+        <!-- each column header is a link that sorts by that column, -->
+        {% for key, label in columns %}
+          <th>
+            <a class="text-decoration-none text-reset"
+               href="?{% if filter_qs %}{{ filter_qs }}&{% endif %}sort={{ key }}&dir={% if current_sort == key and current_dir == 'asc' %}desc{% else %}asc{% endif %}">
+              {{ label }}{% if current_sort == key %} {% if current_dir == 'asc' %}▲{% else %}▼{% endif %}{% endif %}
+            </a>
+          </th>
+        {% endfor %}
+        <th></th>
       </tr>
     </thead>
     <!-- loop through the games and show them in a table -->

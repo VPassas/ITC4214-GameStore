@@ -1,9 +1,20 @@
 from django import forms
+from django.db.models import Q
 from .models import Game, Category
 
 
-class GameForm(forms.ModelForm):
-    """This form used in the custom store panel to add or edit a game. We leave out created_by because the view sets it to the logged in staff member. """
+class BootstrapFormMixin:
+    """this adds Bootstrap classes to every field so our forms match the theme.
+    we write it once here and reuse it on every form (store and accounts)"""
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
+            field.widget.attrs.setdefault("class", css)
+
+
+class GameForm(BootstrapFormMixin, forms.ModelForm):
+    """this form used in the custom store panel to add or edit a game. We leave out created_by because the view sets it to the logged in staff member """
     class Meta:
         model = Game
         fields = ["title", "description", "price", "platform", "category", "image", "stock"]
@@ -13,9 +24,32 @@ class GameForm(forms.ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # games are placed in a leaf sub-category, so only offer categories that have a parent
+        # games are placed in a sub-category so only offer categories that have a parent
         self.fields["category"].queryset = Category.objects.filter(parent__isnull=False)
-        # give every field a Bootstrap class for styling depending on the type of widget
-        for field in self.fields.values():
-            css = "form-select" if isinstance(field.widget, forms.Select) else "form-control"
-            field.widget.attrs.setdefault("class", css)
+
+
+class GameSearchForm(BootstrapFormMixin, forms.Form):
+    """the search and filter form which is shared by the store admin panel and the customer search page.
+    the filter_queryset method applies what the user filled in."""
+    q = forms.CharField(required=False, label="", widget=forms.TextInput(attrs={"placeholder": "Search games..."}))
+    category = forms.ModelChoiceField(required=False, queryset=Category.objects.all(), empty_label="All categories")
+    platform = forms.ChoiceField(required=False, choices=[("", "All platforms")] + Game.PLATFORM_CHOICES)
+    min_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Min $"}))
+    max_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Max $"}))
+
+    def filter_queryset(self, games):
+        """apply the filters to a Game queryset, only where the user gave a value."""
+        data = self.cleaned_data
+        if data.get("q"):
+            games = games.filter(Q(title__icontains=data["q"]) | Q(description__icontains=data["q"]))
+        if data.get("category"):
+            category = data["category"]
+            # a top level category should include the games of its sub-categories'
+            games = games.filter(Q(category=category) | Q(category__parent=category))
+        if data.get("platform"):
+            games = games.filter(platform=data["platform"])
+        if data.get("min_price") is not None:
+            games = games.filter(price__gte=data["min_price"])
+        if data.get("max_price") is not None:
+            games = games.filter(price__lte=data["max_price"])
+        return games

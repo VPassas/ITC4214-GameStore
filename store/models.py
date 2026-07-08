@@ -80,3 +80,43 @@ class Like(models.Model):
 
     def __str__(self):
         return f"{self.user.username} likes {self.game.title}"
+
+
+class Order(models.Model):
+    """one checkout made by a user. It holds their details, the totals and the status"""
+    STATUS_CHOICES = [("pending", "Pending"), ("paid", "Paid")]
+
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="orders")
+    full_name = models.CharField(max_length=200)
+    email = models.EmailField()
+    address = models.CharField(max_length=255)
+    city = models.CharField(max_length=100)
+    postal_code = models.CharField(max_length=20)
+    country = models.CharField(max_length=100)
+    donation = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    total = models.DecimalField(max_digits=8, decimal_places=2, default=0)  # items + donation
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="pending")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]  # newest orders first
+
+    def __str__(self):
+        return f"Order #{self.id} by {self.user.username} (${self.total})"
+
+
+class OrderItem(models.Model):
+    """one line in an order. We snapshot the title and price so old orders remain correct
+    even if the game is renamed, repriced or deleted"""
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="items")
+    game = models.ForeignKey(Game, on_delete=models.SET_NULL, null=True, related_name="order_items")
+    title = models.CharField(max_length=200)
+    price = models.DecimalField(max_digits=6, decimal_places=2)  # unit price at time of purchase
+    quantity = models.PositiveIntegerField(default=1)
+
+    @property
+    def subtotal(self):
+        return self.price * self.quantity
+
+    def __str__(self):
+        return f"{self.quantity} x {self.title}"

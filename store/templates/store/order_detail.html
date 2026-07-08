@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} - Game Store{% endblock %}
+
+{% block content %}
+  <div class="text-center mb-4">
+    <h1 class="section-heading d-inline-block">Order confirmed</h1>
+    <p class="text-muted">Order #{{ order.id }} · {{ order.created_at|date:"d M Y, H:i" }} ·
+      <span class="badge bg-success">{{ order.get_status_display }}</span>
+    </p>
+  </div>
+  <!-- order items -->
+  <div class="row g-4 justify-content-center">
+    <div class="col-md-7">
+      <div class="card mb-3">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Items</h2>
+          <table class="table align-middle mb-0">
+            <tbody>
+              {% for item in order.items.all %}
+                <tr>
+                  <td>{{ item.title }} &times; {{ item.quantity }}</td>
+                  <td class="text-end">${{ item.subtotal }}</td>
+                </tr>
+              {% endfor %}
+              {% if order.donation %}
+                <tr>
+                  <td>Donation</td>
+                  <td class="text-end">${{ order.donation }}</td>
+                </tr>
+              {% endif %}
+              <tr class="fw-bold border-top">
+                <td>Total</td>
+                <td class="text-end">${{ order.total }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <!-- shipping details -->
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Shipping to</h2>
+          <p class="mb-0">
+            {{ order.full_name }}<br>
+            {{ order.address }}<br>
+            {{ order.city }}, {{ order.postal_code }}<br>
+            {{ order.country }}<br>
+            {{ order.email }}
+          </p>
+        </div>
+      </div>
+
+      <a href="{% url 'store:home' %}" class="btn btn-primary mt-3">Continue shopping</a>
+    </div>
+  </div>
+{% endblock %}

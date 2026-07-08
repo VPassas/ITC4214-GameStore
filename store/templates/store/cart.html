@@ -52,13 +52,10 @@
         </tr>
       </tfoot>
     </table>
-    <!-- checkout button -->
+    <!-- proceed to the checkout page (login required there) -->
     <div class="d-flex justify-content-between">
       <a href="{% url 'store:home' %}" class="btn btn-outline-secondary">Continue shopping</a>
-      <form method="post" action="{% url 'store:cart_checkout' %}">
-        {% csrf_token %}
-        <button type="submit" class="btn btn-success">Checkout</button>
-      </form>
+      <a href="{% url 'store:checkout' %}" class="btn btn-success">Proceed to checkout</a>
     </div>
   {% else %}
     <p class="text-muted">Your cart is empty. <a href="{% url 'store:home' %}">Browse games</a>.</p>

@@ -29,6 +29,7 @@ def dashboard(request):
     context = {
         "recently_viewed": recently_viewed,
         "recommended": recommend_for(request.user),
+        "orders": request.user.orders.all()[:5],   # the user's most recent orders
     }
     return render(request, "accounts/dashboard.html", context)
 

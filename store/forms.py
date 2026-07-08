@@ -53,3 +53,18 @@ class GameSearchForm(BootstrapFormMixin, forms.Form):
         if data.get("max_price") is not None:
             games = games.filter(price__lte=data["max_price"])
         return games
+
+
+class CheckoutForm(BootstrapFormMixin, forms.Form):
+    """Contact and shipping details for checkout as well as an optional donation"""
+    full_name = forms.CharField(max_length=200, label="Full name")
+    email = forms.EmailField()
+    address = forms.CharField(max_length=255)
+    city = forms.CharField(max_length=100)
+    postal_code = forms.CharField(max_length=20, label="Postal code")
+    country = forms.CharField(max_length=100)
+    donation = forms.DecimalField(
+        required=False, min_value=0, initial=0, decimal_places=2,
+        label="Add a donation (optional)",
+        widget=forms.NumberInput(attrs={"placeholder": "0.00"}),
+    )

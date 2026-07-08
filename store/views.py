@@ -4,8 +4,8 @@ from django.db.models import Q, Avg
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
-from .models import Game, Category, Rating, Like
-from .forms import GameSearchForm
+from .models import Game, Category, Rating, Like, Order, OrderItem
+from .forms import GameSearchForm, CheckoutForm
 from . import cart as cart_helper
 from . import recommend
 
@@ -143,13 +143,49 @@ def cart_update(request, id):
     return redirect("store:cart_detail")
 
 
-@require_POST
-def cart_checkout(request):
-    """Checkout. If the cart has items empty it and thank the user"""
-    rows, _ = cart_helper.items(request.session)   # only need to know if it is empty
+@login_required   # only registered users can place an order (not guest accounts)
+def checkout(request):
+    """show the order summary and a details form. 
+    On submit create the order and its items, empty the cart and go to the order confirmation page."""
+    rows, total = cart_helper.items(request.session)
     if not rows:
         messages.warning(request, "Your cart is empty.")
         return redirect("store:cart_detail")
-    cart_helper.clear(request.session)
-    messages.success(request, "Thank you! Your order has been placed (simulated).")
-    return redirect("store:home")
+
+    if request.method == "POST":
+        form = CheckoutForm(request.POST)
+        if form.is_valid():
+            data = form.cleaned_data
+            donation = data.get("donation") or 0
+            order = Order.objects.create(
+                user=request.user,
+                full_name=data["full_name"], email=data["email"],
+                address=data["address"], city=data["city"],
+                postal_code=data["postal_code"], country=data["country"],
+                donation=donation,
+                total=total + donation,
+                status="paid", 
+            )
+            # snapshot each cart line into an order item
+            for row in rows:
+                OrderItem.objects.create(
+                    order=order, game=row["game"], title=row["game"].title,
+                    price=row["game"].price, quantity=row["quantity"],
+                )
+            cart_helper.clear(request.session)
+            messages.success(request, "Thank you! Your order has been placed.")
+            return redirect("store:order_detail", id=order.id)
+    else:
+        # prefill from the logged in user's profile
+        form = CheckoutForm(initial={
+            "full_name": request.user.get_full_name(),
+            "email": request.user.email,
+        })
+    return render(request, "store/checkout.html", {"form": form, "rows": rows, "total": total})
+
+
+@login_required
+def order_detail(request, id):
+    """order confirmation and receipt. Users can only see their own orders"""
+    order = get_object_or_404(Order, id=id, user=request.user)
+    return render(request, "store/order_detail.html", {"order": order})

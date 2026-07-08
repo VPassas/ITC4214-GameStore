@@ -20,6 +20,24 @@
     </div>
   </div>
 
+  <!-- the user's recent orders -->
+  {% if orders %}
+    <h2 class="h4 mb-3 section-heading">Your orders</h2>
+    <table class="table align-middle mb-4">
+      <thead><tr><th>Order</th><th>Date</th><th>Total</th><th>Status</th></tr></thead>
+      <tbody>
+        {% for order in orders %}
+          <tr>
+            <td><a href="{% url 'store:order_detail' order.id %}">#{{ order.id }}</a></td>
+            <td>{{ order.created_at|date:"d M Y" }}</td>
+            <td>${{ order.total }}</td>
+            <td><span class="badge bg-success">{{ order.get_status_display }}</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+
   <!-- personalized recommendations based on what the user liked or rated highly -->
   {% if recommended %}
     <h2 class="h4 mb-3 section-heading">Recommended for you</h2>

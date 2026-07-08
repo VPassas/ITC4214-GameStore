@@ -136,3 +136,8 @@ MEDIA_ROOT = BASE_DIR / 'media'
 LOGIN_REDIRECT_URL = 'store:home'    # where to go after a successful login
 LOGOUT_REDIRECT_URL = 'store:home'   # where to go after logging out
 LOGIN_URL = 'accounts:login'         # where @login_required sends anonymous users
+
+# Stripe test-mode keys (read from the environment)
+# If the secret key is empty checkout falls back to a simulated payment
+STRIPE_PUBLISHABLE_KEY = os.environ.get('STRIPE_PUBLISHABLE_KEY', '')
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')

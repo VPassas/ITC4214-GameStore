@@ -1,5 +1,8 @@
+import stripe
+from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
+from django.urls import reverse
 from django.db.models import Q, Avg
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -164,7 +167,7 @@ def checkout(request):
                 postal_code=data["postal_code"], country=data["country"],
                 donation=donation,
                 total=total + donation,
-                status="paid", 
+                status="pending",   # becomes "paid" once payment succeeds
             )
             # snapshot each cart line into an order item
             for row in rows:
@@ -172,8 +175,14 @@ def checkout(request):
                     order=order, game=row["game"], title=row["game"].title,
                     price=row["game"].price, quantity=row["quantity"],
                 )
+            # if Stripe is configured send the user to Stripe's checkout
+            # otherwise the fall back is a simulated payment so the app still works
+            if settings.STRIPE_SECRET_KEY:
+                return redirect(_create_stripe_session(request, order))
+            order.status = "paid"
+            order.save()
             cart_helper.clear(request.session)
-            messages.success(request, "Thank you! Your order has been placed.")
+            messages.success(request, "Thank you! Your order has been placed (simulated payment).")
             return redirect("store:order_detail", id=order.id)
     else:
         # prefill from the logged in user's profile
@@ -189,3 +198,60 @@ def order_detail(request, id):
     """order confirmation and receipt. Users can only see their own orders"""
     order = get_object_or_404(Order, id=id, user=request.user)
     return render(request, "store/order_detail.html", {"order": order})
+
+
+def _create_stripe_session(request, order):
+    """create a Stripe checkout session for an order and return its hosted payment URL"""
+    stripe.api_key = settings.STRIPE_SECRET_KEY
+    # one Stripe line item per order item (amounts are in cents)
+    line_items = [{
+        "price_data": {
+            "currency": "usd",
+            "product_data": {"name": item.title},
+            "unit_amount": int(item.price * 100),
+        },
+        "quantity": item.quantity,
+    } for item in order.items.all()]
+    if order.donation:
+        line_items.append({
+            "price_data": {
+                "currency": "usd",
+                "product_data": {"name": "Donation"},
+                "unit_amount": int(order.donation * 100),
+            },
+            "quantity": 1,
+        })
+    success_url = request.build_absolute_uri(
+        reverse("store:payment_success", args=[order.id])) + "?session_id={CHECKOUT_SESSION_ID}"
+    cancel_url = request.build_absolute_uri(reverse("store:payment_cancel", args=[order.id]))
+    session = stripe.checkout.Session.create(
+        mode="payment",
+        line_items=line_items,
+        customer_email=order.email,
+        success_url=success_url,
+        cancel_url=cancel_url,
+    )
+    return session.url
+
+
+@login_required
+def payment_success(request, id):
+    """Stripe redirects here after a successful payment. we confirm it and mark the order paid"""
+    order = get_object_or_404(Order, id=id, user=request.user)
+    session_id = request.GET.get("session_id")
+    if settings.STRIPE_SECRET_KEY and session_id:
+        stripe.api_key = settings.STRIPE_SECRET_KEY
+        session = stripe.checkout.Session.retrieve(session_id)
+        if session.payment_status == "paid" and order.status != "paid":
+            order.status = "paid"
+            order.save()
+            cart_helper.clear(request.session)
+    messages.success(request, "Payment successful! Thank you for your order.")
+    return redirect("store:order_detail", id=order.id)
+
+
+@login_required
+def payment_cancel(request, id):
+    """Stripe redirects here if the user cancels. The order is marked as 'pending' and the cart is saved"""
+    messages.warning(request, "Payment cancelled - your cart has been kept so you can try again.")
+    return redirect("store:cart_detail")

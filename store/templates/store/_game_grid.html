@@ -26,8 +26,17 @@
           {% if game.stock == 0 %}
             <span class="badge bg-secondary mb-2 align-self-start">Out of stock</span>
           {% endif %}
-          <!-- mt-auto pushes the button to the bottom so all cards line up -->
-          <a href="{% url 'store:game_detail' game.id %}" class="btn btn-primary btn-sm mt-auto">View details</a>
+          <!-- mt-auto pushes the buttons to the bottom so all cards line up -->
+          <div class="mt-auto d-flex gap-2">
+            <a href="{% url 'store:game_detail' game.id %}" class="btn btn-outline-primary btn-sm flex-fill">View</a>
+            {% if game.stock > 0 %}
+              <!-- add to the cart from the grid (POST so it cannot be reached by a link) -->
+              <form method="post" action="{% url 'store:cart_add' game.id %}" class="flex-fill">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary btn-sm w-100">Add to cart</button>
+              </form>
+            {% endif %}
+          </div>
         </div>
       </div>
     </div>

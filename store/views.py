@@ -158,6 +158,12 @@ def checkout(request):
     if request.method == "POST":
         form = CheckoutForm(request.POST)
         if form.is_valid():
+            # make sure there is still enough stock for everything in the cart
+            for row in rows:
+                if row["quantity"] > row["game"].stock:
+                    messages.warning(request, f"Sorry, only {row['game'].stock} of “{row['game'].title}” left in stock.")
+                    return redirect("store:cart_detail")
+
             data = form.cleaned_data
             donation = data.get("donation") or 0
             order = Order.objects.create(
@@ -179,9 +185,7 @@ def checkout(request):
             # otherwise the fall back is a simulated payment so the app still works
             if settings.STRIPE_SECRET_KEY:
                 return redirect(_create_stripe_session(request, order))
-            order.status = "paid"
-            order.save()
-            cart_helper.clear(request.session)
+            _complete_order(request, order)   # simulated payment: mark paid + reduce stock + clear cart
             messages.success(request, "Thank you! Your order has been placed (simulated payment).")
             return redirect("store:order_detail", id=order.id)
     else:
@@ -198,6 +202,18 @@ def order_detail(request, id):
     """order confirmation and receipt. Users can only see their own orders"""
     order = get_object_or_404(Order, id=id, user=request.user)
     return render(request, "store/order_detail.html", {"order": order})
+
+
+def _complete_order(request, order):
+    """finalise a paid order by marking it as paid, reduce each game's stock by the quantity bought and empty the cart. 
+    This is used by the simulated checkout and the Stripe success handler"""
+    order.status = "paid"
+    order.save()
+    for item in order.items.all():
+        if item.game:   # the game might have been deleted since ordering
+            item.game.stock = max(0, item.game.stock - item.quantity)
+            item.game.save()
+    cart_helper.clear(request.session)
 
 
 def _create_stripe_session(request, order):
@@ -243,9 +259,7 @@ def payment_success(request, id):
         stripe.api_key = settings.STRIPE_SECRET_KEY
         session = stripe.checkout.Session.retrieve(session_id)
         if session.payment_status == "paid" and order.status != "paid":
-            order.status = "paid"
-            order.save()
-            cart_helper.clear(request.session)
+            _complete_order(request, order)   # mark paid, reduce stock and clear cart
     messages.success(request, "Payment successful! Thank you for your order.")
     return redirect("store:order_detail", id=order.id)
 

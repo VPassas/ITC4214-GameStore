@@ -16,3 +16,6 @@ env/
 .vscode/
 .idea/
 .DS_Store
+
+# Credentials handed on blackboard, not in the public repo
+credentials.txt

@@ -1,0 +1,10 @@
+# Things not to copy into the Docker image.
+venv/
+__pycache__/
+*.pyc
+*.pyo
+staticfiles/
+.git/
+.gitignore
+*.md
+.env

@@ -32,6 +32,10 @@ DEBUG = os.environ.get('DEBUG', 'True') == 'True'
 # hosts allowed to serve the site, comma separated in the environment for deployment
 ALLOWED_HOSTS = os.environ.get('ALLOWED_HOSTS', '127.0.0.1,localhost').split(',')
 
+# domains trusted for POST/CSRF over HTTPS in production, e.g. "https://mysite.com"
+# (Django requires this once the site runs on a real domain)
+CSRF_TRUSTED_ORIGINS = [o for o in os.environ.get('CSRF_TRUSTED_ORIGINS', '').split(',') if o]
+
 
 # Application definition
 
@@ -49,6 +53,7 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',   # serves static files in production
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -128,6 +133,13 @@ USE_TZ = True
 STATIC_URL = 'static/'
 # site-wide static files (global CSS) live here, separate from app-specific static
 STATICFILES_DIRS = [BASE_DIR / 'static']
+# collectstatic gathers everything here for WhiteNoise to serve in production
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+# let WhiteNoise compress and cache bust the collected static files
+STORAGES = {
+    'default': {'BACKEND': 'django.core.files.storage.FileSystemStorage'},
+    'staticfiles': {'BACKEND': 'whitenoise.storage.CompressedManifestStaticFilesStorage'},
+}
 
 # user uploaded files like game cover images go into media/games/
 MEDIA_URL = 'media/'

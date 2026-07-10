@@ -26,6 +26,5 @@ urlpatterns = [
     path('', include('store.urls')),  # the store (catalogue, cart, checkout, panel)
 ]
 
-# during development let Django serve uploaded images
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+# serve uploaded game images. Django's static() helper handles /media/ in both dev and deployment
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -1,0 +1,15 @@
+# This Portainer stack builds the image from the Dockerfile and runs it
+# The environment values are filled in from Portainer's "Environment variables"
+services:
+  web:
+    build: .
+    ports:
+      - "8000:8000"        # host:container - the site will be reachable on port 8000
+    restart: unless-stopped
+    environment:
+      DEBUG: "False"
+      SECRET_KEY: "${SECRET_KEY}"
+      ALLOWED_HOSTS: "${ALLOWED_HOSTS}"
+      CSRF_TRUSTED_ORIGINS: "${CSRF_TRUSTED_ORIGINS}"
+      STRIPE_PUBLISHABLE_KEY: "${STRIPE_PUBLISHABLE_KEY}"
+      STRIPE_SECRET_KEY: "${STRIPE_SECRET_KEY}"

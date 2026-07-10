@@ -1,3 +1,13 @@
+"""
+Customer views for the store.
+
+Catalogue (home, game detail, category browsing, search),
+ratings/likes AJAX endpoints, 
+session cart, 
+checkout and order flow (including Stripe payment). 
+
+Staff only panel views are in staff_views.py
+"""
 import stripe
 from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
@@ -237,6 +247,7 @@ def _create_stripe_session(request, order):
             },
             "quantity": 1,
         })
+    # where Stripe sends the user back after paying or cancelling (must be absolute URLs)
     success_url = request.build_absolute_uri(
         reverse("store:payment_success", args=[order.id])) + "?session_id={CHECKOUT_SESSION_ID}"
     cancel_url = request.build_absolute_uri(reverse("store:payment_cancel", args=[order.id]))
@@ -258,6 +269,7 @@ def payment_success(request, id):
     if settings.STRIPE_SECRET_KEY and session_id:
         stripe.api_key = settings.STRIPE_SECRET_KEY
         session = stripe.checkout.Session.retrieve(session_id)
+        # only finalise the order if Stripe actually confirms the payment
         if session.payment_status == "paid" and order.status != "paid":
             _complete_order(request, order)   # mark paid, reduce stock and clear cart
     messages.success(request, "Payment successful! Thank you for your order.")

@@ -1,3 +1,4 @@
+"""URLs for the accounts app: register, login, logout, profile and dashboard"""
 from django.urls import path
 from django.contrib.auth import views as auth_views
 from . import views

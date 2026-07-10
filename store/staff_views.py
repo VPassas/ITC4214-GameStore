@@ -11,6 +11,7 @@ from .forms import GameForm, GameSearchForm
 from . import roles
 
 
+# wraps a panel view and blocks anyone who is not staff before the view runs
 def staff_required(view):
     """guests are sent to log in, customers get 403, staff pass"""
     @wraps(view)
@@ -50,6 +51,7 @@ def game_list(request):
 
     games = list(games)
     for game in games:
+        # tag each row so the template knows whether this user may edit/delete it
         game.editable = roles.can_edit_game(request.user, game)
 
     # keep any active search filters when building the sort links

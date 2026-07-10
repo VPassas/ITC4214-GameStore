@@ -97,6 +97,12 @@
   <footer class="bg-dark text-light py-4 mt-4">
     <div class="container text-center">
       <p class="mb-1"> Game Store </p>
+      <!-- links to the pages app -->
+      <p class="mb-2">
+        <a href="{% url 'pages:about' %}" class="link-light small">About</a> ·
+        <a href="{% url 'pages:contact' %}" class="link-light small">Contact</a> ·
+        <a href="{% url 'pages:faq' %}" class="link-light small">FAQ</a>
+      </p>
       <p class="mb-0 small text-secondary">Built with Django &amp; Bootstrap · Prices are simulated, no real purchases are made.</p>
     </div>
   </footer>

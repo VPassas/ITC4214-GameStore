@@ -20,9 +20,10 @@ from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
-    path('accounts/', include('accounts.urls')),
-    path('', include('store.urls')),
+    path('admin/', admin.site.urls), # Django's built in admin panel which only the owner can access
+    path('accounts/', include('accounts.urls')),  # register/login/logout/profile/dashboard
+    path('pages/', include('pages.urls')),  # about/contact/faq
+    path('', include('store.urls')),  # the store (catalogue, cart, checkout, panel)
 ]
 
 # during development let Django serve uploaded images

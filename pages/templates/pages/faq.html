@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+
+{% block title %}FAQ - Game Store{% endblock %}
+
+{% block content %}
+  <h1 class="mb-4 section-heading">Frequently asked questions</h1>
+
+  <div class="row">
+    <div class="col-md-8">
+      <div class="accordion" id="faqAccordion">
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q1">
+              Do I need an account to buy a game?
+            </button>
+          </h2>
+          <div id="q1" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              You can browse and fill a cart as a guest, but you must register and log in to
+              place an order at checkout.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q2">
+              Are the payments real?
+            </button>
+          </h2>
+          <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              No. This is a demo store using Stripe's test mode — use the test card
+              4242 4242 4242 4242 with any future expiry and any CVC. No real money is charged.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q3">
+              How do ratings and likes work?
+            </button>
+          </h2>
+          <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              Logged-in users can give each game a 1-5 star rating and a like. These update
+              instantly without reloading the page, and feed your personalised recommendations.
+            </div>
+          </div>
+        </div>
+
+        <div class="accordion-item">
+          <h2 class="accordion-header">
+            <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#q4">
+              Something's wrong — how do I get help?
+            </button>
+          </h2>
+          <div id="q4" class="accordion-collapse collapse" data-bs-parent="#faqAccordion">
+            <div class="accordion-body">
+              Head to our <a href="{% url 'pages:contact' %}">Contact page</a> and send us a message.
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+{% endblock %}

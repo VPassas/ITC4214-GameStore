@@ -1,3 +1,5 @@
+"""this file injects shared data (categories, cart count, user role flags)
+into every template so the navbar always has what it needs without each view passing it."""
 from .models import Category
 from . import cart as cart_helper
 from . import roles

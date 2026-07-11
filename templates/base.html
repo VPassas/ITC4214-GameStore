@@ -13,8 +13,8 @@
   <link rel="icon" href="{% static 'img/favicon.png' %}" type="image/png">
 </head>
 <body>
-  <!--navbar -->
-  <nav class="navbar navbar-expand-lg bg-dark" data-bs-theme="dark">
+  <!--navbar (sticky so it stays visible while scrolling on desktop and mobile) -->
+  <nav class="navbar navbar-expand-lg bg-dark sticky-top" data-bs-theme="dark">
     <div class="container">
       <a class="navbar-brand d-flex align-items-center gap-2" href="{% url 'store:home' %}">
         <img src="{% static 'img/logo.png' %}" alt="Game Store logo" height="40">
@@ -27,10 +27,10 @@
       </button>
       <!-- navbar links -->
       <div class="collapse navbar-collapse" id="mainNav">
-        <!-- quick search. submits ?q=... to the search page -->
-        <form class="d-flex mx-lg-3 my-2 my-lg-0" role="search" action="{% url 'store:search' %}" method="get">
-          <input class="form-control form-control-sm me-2" type="search" name="q" placeholder="Search games" aria-label="Search">
-          <button class="btn btn-outline-light btn-sm" type="submit">Search</button>
+        <!-- quick search is in the middle of the navbar and submits ?q=... to the search page -->
+        <form class="d-flex flex-grow-1 mx-lg-4 my-2 my-lg-0" role="search" action="{% url 'store:search' %}" method="get" style="max-width: 480px;">
+          <input class="form-control me-2" type="search" name="q" placeholder="Search games" aria-label="Search">
+          <button class="btn btn-outline-light" type="submit">Search</button>
         </form>
         <!-- navbar items -->
         <ul class="navbar-nav ms-auto">

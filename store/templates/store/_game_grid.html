@@ -2,7 +2,7 @@
 <div class="row">
   {% for game in games %} <!-- loop through games passed to the template -->
     <div class="col-sm-6 col-md-4 col-lg-3 mb-4">
-      <div class="card h-100 shadow-sm">
+      <div class="card game-card h-100 shadow-sm">
         <!-- the cover image is clickable and leads to the detail page -->
         <a href="{% url 'store:game_detail' game.id %}">
           {% if game.image %}

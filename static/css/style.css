@@ -16,11 +16,11 @@ object-fit: cover crops to fill the box without stretching. */
   width: 100%;
 }
 
-/* lift game cards on hover */
-.card {
+/* lift game cards on hover (only the .game-card ones, not form cards like login) */
+.game-card {
   transition: transform 0.12s ease, box-shadow 0.12s ease;
 }
-.card:hover {
+.game-card:hover {
   transform: translateY(-3px);
   box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
 }

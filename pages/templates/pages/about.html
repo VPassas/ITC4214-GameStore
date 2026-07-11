@@ -3,20 +3,17 @@
 {% block title %}About - Game Store{% endblock %}
 
 {% block content %}
-  <h1 class="mb-4 section-heading">About Game Store</h1>
-
-  <div class="row">
+  <!-- static About page -->
+  <div class="row justify-content-center">
     <div class="col-md-8">
-      <p>Game Store is a demo online video-game shop built for the ITC4214 module.
+      <h1 class="mb-4 section-heading">About Game Store</h1>
+      <p>Game Store is an online video game shop.
          We bring together titles across PC, PlayStation, Xbox and Nintendo Switch,
          organised into categories and sub-categories so you can quickly find what you're after.</p>
 
       <p>Browse the catalogue, search and filter by category, platform or price, read the
          community's ratings, and build a cart. Registered users get a personalised
          dashboard with recommendations, recently viewed games and their order history.</p>
-
-      <p class="text-muted">Note: this is a demonstration store — all payments use Stripe's
-         test mode, so no real money ever changes hands.</p>
 
       <a href="{% url 'store:home' %}" class="btn btn-primary mt-2">Start browsing</a>
     </div>

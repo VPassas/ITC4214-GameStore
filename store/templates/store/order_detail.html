@@ -20,18 +20,18 @@
               {% for item in order.items.all %}
                 <tr>
                   <td>{{ item.title }} &times; {{ item.quantity }}</td>
-                  <td class="text-end">${{ item.subtotal }}</td>
+                  <td class="text-end">€{{ item.subtotal }}</td>
                 </tr>
               {% endfor %}
               {% if order.donation %}
                 <tr>
                   <td>Donation</td>
-                  <td class="text-end">${{ order.donation }}</td>
+                  <td class="text-end">€{{ order.donation }}</td>
                 </tr>
               {% endif %}
               <tr class="fw-bold border-top">
                 <td>Total</td>
-                <td class="text-end">${{ order.total }}</td>
+                <td class="text-end">€{{ order.total }}</td>
               </tr>
             </tbody>
           </table>

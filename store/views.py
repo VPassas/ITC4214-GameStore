@@ -13,7 +13,7 @@ from django.conf import settings
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.urls import reverse
-from django.db.models import Q, Avg
+from django.db.models import Avg
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
@@ -24,9 +24,12 @@ from . import recommend
 
 
 def home(request):
-    """the home page gets all games and passes them to the template"""
-    games = Game.objects.all()
-    return render(request, "store/home.html", {"games": games})
+    """the home page shows a hero banner plus a 'new arrivals' row of the newest games,
+    instead of dumping the whole catalogue."""
+    context = {
+        "new_arrivals": Game.objects.order_by("-created_at")[:4],
+    }
+    return render(request, "store/home.html", context)
 
 
 def game_detail(request, id):
@@ -98,16 +101,9 @@ def toggle_like(request, id):
 
 
 def category_games(request, id):
-    """show games in a category. For a top level category this also has games in all of its sub-categories, while for a sub-category it just includesthat one's games"""
-    category = get_object_or_404(Category, id=id)
-    # match games whose category is this one or whose category's parent is this one
-    games = Game.objects.filter(Q(category=category) | Q(category__parent=category))
-    context = {
-        "category": category,
-        "games": games,
-        "subcategories": category.subcategories.all(),  # for links on a top level page
-    }
-    return render(request, "store/category.html", context)
+    """browsing a category sends the user to the search page with the category filter applied, therefore category and search share one page."""
+    get_object_or_404(Category, id=id)   # 404 if the category does not exist
+    return redirect(f"{reverse('store:search')}?category={id}")
 
 
 def search(request):
@@ -119,6 +115,20 @@ def search(request):
         games = form.filter_queryset(games)
     # the bound form keeps the user's chosen values, so no need to pass them back by hand
     return render(request, "store/search.html", {"form": form, "games": games})
+
+
+def search_suggestions(request):
+    """AJAX endpoint for the navbar live search. It returns up to 8 games that have a matching title withthe query as JSON so the dropdown can update as the user types"""
+    q = request.GET.get("q", "").strip()
+    results = []
+    if len(q) >= 2:   # do not hit the DB for 1 character
+        for game in Game.objects.filter(title__icontains=q)[:8]:
+            results.append({
+                "title": game.title,
+                "price": str(game.price),
+                "url": reverse("store:game_detail", args=[game.id]),
+            })
+    return JsonResponse({"results": results})
 
 
 def cart_detail(request):
@@ -232,7 +242,7 @@ def _create_stripe_session(request, order):
     # one Stripe line item per order item (amounts are in cents)
     line_items = [{
         "price_data": {
-            "currency": "usd",
+            "currency": "eur",
             "product_data": {"name": item.title},
             "unit_amount": int(item.price * 100),
         },
@@ -241,7 +251,7 @@ def _create_stripe_session(request, order):
     if order.donation:
         line_items.append({
             "price_data": {
-                "currency": "usd",
+                "currency": "eur",
                 "product_data": {"name": "Donation"},
                 "unit_amount": int(order.donation * 100),
             },

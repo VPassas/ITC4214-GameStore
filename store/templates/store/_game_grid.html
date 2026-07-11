@@ -22,7 +22,7 @@
           <p class="card-text text-muted small mb-2">
             {{ game.category.name }} · {{ game.get_platform_display }}
           </p>
-          <p class="fw-bold mb-2">${{ game.price }}</p>
+          <p class="fw-bold mb-2">€{{ game.price }}</p>
           {% if game.stock == 0 %}
             <span class="badge bg-secondary mb-2 align-self-start">Out of stock</span>
           {% endif %}

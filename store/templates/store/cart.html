@@ -23,7 +23,7 @@
             <td>
               <a href="{% url 'store:game_detail' row.game.id %}">{{ row.game.title }}</a>
             </td>
-            <td>${{ row.game.price }}</td>
+            <td>€{{ row.game.price }}</td>
             <td>
               <!-- change quantity by setting the exact number then Update (0 removes it) -->
               <form method="post" action="{% url 'store:cart_update' row.game.id %}" class="d-flex" style="max-width: 150px;">
@@ -32,7 +32,7 @@
                 <button type="submit" class="btn btn-outline-secondary btn-sm">Update</button>
               </form>
             </td>
-            <td>${{ row.subtotal }}</td>
+            <td>€{{ row.subtotal }}</td>
             <td>
               <!-- remove is a POST so it can not be triggered by just visiting a link -->
               <form method="post" action="{% url 'store:cart_remove' row.game.id %}">
@@ -47,7 +47,7 @@
       <tfoot>
         <tr>
           <th colspan="3" class="text-end">Total:</th>
-          <th>${{ total }}</th>
+          <th>€{{ total }}</th>
           <th></th>
         </tr>
       </tfoot>

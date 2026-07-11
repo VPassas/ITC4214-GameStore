@@ -50,7 +50,7 @@
         <tr>
           <td><a href="{% url 'store:game_detail' game.id %}">{{ game.title }}</a></td>
           <td>{{ game.category.name }}</td>
-          <td>${{ game.price }}</td>
+          <td>€{{ game.price }}</td>
           <td>{{ game.stock }}</td>
           <td>{{ game.created_by.username|default:"—" }}</td>
           <td class="text-end">

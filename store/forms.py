@@ -34,8 +34,8 @@ class GameSearchForm(BootstrapFormMixin, forms.Form):
     q = forms.CharField(required=False, label="", widget=forms.TextInput(attrs={"placeholder": "Search games..."}))
     category = forms.ModelChoiceField(required=False, queryset=Category.objects.all(), empty_label="All categories")
     platform = forms.ChoiceField(required=False, choices=[("", "All platforms")] + Game.PLATFORM_CHOICES)
-    min_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Min $"}))
-    max_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Max $"}))
+    min_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Min €"}))
+    max_price = forms.DecimalField(required=False, min_value=0, widget=forms.NumberInput(attrs={"placeholder": "Max €"}))
 
     def filter_queryset(self, games):
         """apply the filters to a Game queryset, only where the user gave a value."""

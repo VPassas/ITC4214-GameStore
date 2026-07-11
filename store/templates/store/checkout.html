@@ -15,12 +15,12 @@
             {% for row in rows %}
               <li class="list-group-item d-flex justify-content-between bg-transparent">
                 <span>{{ row.game.title }} &times; {{ row.quantity }}</span>
-                <span>${{ row.subtotal }}</span>
+                <span>€{{ row.subtotal }}</span>
               </li>
             {% endfor %}
           </ul>
           <div class="d-flex justify-content-between fw-bold">
-            <span>Items total</span><span>${{ total }}</span>
+            <span>Items total</span><span>€{{ total }}</span>
           </div>
           <a href="{% url 'store:cart_detail' %}" class="btn btn-outline-secondary btn-sm mt-3">Edit cart</a>
         </div>

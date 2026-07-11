@@ -27,10 +27,13 @@
       </button>
       <!-- navbar links -->
       <div class="collapse navbar-collapse" id="mainNav">
-        <!-- quick search is in the middle of the navbar and submits ?q=... to the search page -->
-        <form class="d-flex flex-grow-1 mx-lg-4 my-2 my-lg-0" role="search" action="{% url 'store:search' %}" method="get" style="max-width: 480px;">
-          <input class="form-control me-2" type="search" name="q" placeholder="Search games" aria-label="Search">
+        <!-- quick search in the middle of the navbar; submits ?q=... to the search page,
+             and live_search.js fills the dropdown below while typing -->
+        <form class="d-flex flex-grow-1 mx-lg-4 my-2 my-lg-0 position-relative" role="search" action="{% url 'store:search' %}" method="get" style="max-width: 480px;">
+          <input class="form-control me-2" type="search" name="q" id="navSearchInput" placeholder="Search games" autocomplete="off" aria-label="Search">
           <button class="btn btn-outline-light" type="submit">Search</button>
+          <!-- live-search results appear here -->
+          <div id="navSearchResults" class="list-group position-absolute w-100 shadow" style="top: 100%; z-index: 1050; display: none;"></div>
         </form>
         <!-- navbar items -->
         <ul class="navbar-nav ms-auto">
@@ -109,6 +112,8 @@
 
   <!-- bootstrap JS bundle -->
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <!-- live search for the navbar (runs on every page) -->
+  <script src="{% static 'js/live_search.js' %}"></script>
   <!-- pages can add their own scripts here -->
   {% block extra_js %}{% endblock %}
 </body>

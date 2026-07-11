@@ -30,7 +30,7 @@
           <tr>
             <td><a href="{% url 'store:order_detail' order.id %}">#{{ order.id }}</a></td>
             <td>{{ order.created_at|date:"d M Y" }}</td>
-            <td>${{ order.total }}</td>
+            <td>€{{ order.total }}</td>
             <td><span class="badge bg-success">{{ order.get_status_display }}</span></td>
           </tr>
         {% endfor %}

@@ -9,6 +9,7 @@ urlpatterns = [
     # catalogue and search
     path("", views.home, name="home"),
     path("search/", views.search, name="search"),
+    path("search/suggest/", views.search_suggestions, name="search_suggest"),  # live search JSON
     path("game/<int:id>/", views.game_detail, name="game_detail"),
     # ratings and likes (AJAX endpoints, return JSON)
     path("game/<int:id>/rate/", views.rate, name="rate"),

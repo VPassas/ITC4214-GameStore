@@ -1,24 +1,47 @@
 {% extends "base.html" %}
 
-{% block title %}Search - Game Store{% endblock %} <!-- title for the page tab -->
+{% block title %}Browse games - Game Store{% endblock %} <!-- title for the page tab -->
 
 {% block content %}
-  <h1 class="mb-4 section-heading">Search games</h1>
+  <h1 class="mb-4 section-heading">Browse games</h1>
 
-  <!-- all fields come from the GameSearchForm; the bound form keeps the chosen values -->
-  <form method="get" action="{% url 'store:search' %}" class="row g-2 mb-4">
-    <div class="col-md-4">{{ form.q }}</div>
-    <div class="col-md-2">{{ form.category }}</div>
-    <div class="col-md-2">{{ form.platform }}</div>
-    <div class="col-md-1">{{ form.min_price }}</div>
-    <div class="col-md-1">{{ form.max_price }}</div>
-    <div class="col-md-2">
-      <button type="submit" class="btn btn-primary w-100">Search</button>
+  <div class="row">
+    <!-- filter sidebar. All fields come from GameSearchForm. The bound form keeps chosen values -->
+    <aside class="col-lg-3 mb-4">
+      <div class="card">
+        <div class="card-body">
+          <h2 class="h6 mb-3">Filters</h2>
+          <form method="get" action="{% url 'store:search' %}">
+            <div class="mb-3">
+              <label class="form-label small">Search</label>
+              {{ form.q }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Category</label>
+              {{ form.category }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Platform</label>
+              {{ form.platform }}
+            </div>
+            <div class="mb-3">
+              <label class="form-label small">Price range</label>
+              <div class="d-flex gap-2">
+                {{ form.min_price }}
+                {{ form.max_price }}
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary w-100">Apply filters</button>
+            <a href="{% url 'store:search' %}" class="btn btn-outline-secondary w-100 mt-2">Clear</a>
+          </form>
+        </div>
+      </div>
+    </aside>
+
+    <!-- results. "games" is the filtered queryset -->
+    <div class="col-lg-9">
+      <p class="text-muted">{{ games.count }} result{{ games.count|pluralize }} found</p>
+      {% include "store/_game_grid.html" %}
     </div>
-  </form>
-  <!-- show the number of results found -->
-  <p class="text-muted">{{ games.count }} result{{ games.count|pluralize }} found</p>
-
-  <!--the game grid is reused. "games" here is the filtered result -->
-  {% include "store/_game_grid.html" %}
+  </div>
 {% endblock %}

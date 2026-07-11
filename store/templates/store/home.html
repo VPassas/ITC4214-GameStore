@@ -10,6 +10,7 @@
     <a href="{% url 'store:search' %}" class="btn btn-light btn-lg">Browse all games</a>
   </div>
 
-  <h2 class="h4 mb-3 section-heading">Our games</h2>
-  {% include "store/_game_grid.html" %} <!-- include the game grid template -->
+  <!-- newest games -->
+  <h2 class="h4 mb-3 section-heading">New arrivals</h2>
+  {% include "store/_game_grid.html" with games=new_arrivals %}
 {% endblock %}

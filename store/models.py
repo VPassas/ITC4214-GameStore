@@ -134,7 +134,7 @@ class Order(models.Model):
         ordering = ["-created_at"]  # newest orders first
 
     def __str__(self):
-        return f"Order #{self.id} by {self.user.username} (${self.total})"
+        return f"Order #{self.id} by {self.user.username} (€{self.total})"
 
 
 class OrderItem(models.Model):

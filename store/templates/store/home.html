@@ -13,4 +13,16 @@
   <!-- newest games -->
   <h2 class="h4 mb-3 section-heading">New arrivals</h2>
   {% include "store/_game_grid.html" with games=new_arrivals %}
+
+  <!-- most liked games -->
+  {% if popular_games %}
+    <h2 class="h4 mb-3 mt-4 section-heading">Popular now</h2>
+    {% include "store/_game_grid.html" with games=popular_games %}
+  {% endif %}
+
+  <!-- highest rated games (only shown once some games are rated) -->
+  {% if top_rated %}
+    <h2 class="h4 mb-3 mt-4 section-heading">Top rated</h2>
+    {% include "store/_game_grid.html" with games=top_rated %}
+  {% endif %}
 {% endblock %}

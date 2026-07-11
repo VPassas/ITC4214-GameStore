@@ -24,10 +24,13 @@ from . import recommend
 
 
 def home(request):
-    """the home page shows a hero banner plus a 'new arrivals' row of the newest games,
-    instead of dumping the whole catalogue."""
+    """the home page shows a hero banner plus a few curated rows (new arrivals, popular, top rated) instead of having the whole catalogue."""
     context = {
         "new_arrivals": Game.objects.order_by("-created_at")[:4],
+        "popular_games": recommend.popular(4),
+        # highest average rating first. Only games that have at least one rating
+        "top_rated": (Game.objects.annotate(avg=Avg("ratings__score"))
+                      .filter(avg__isnull=False).order_by("-avg")[:4]),
     }
     return render(request, "store/home.html", context)
 
@@ -205,7 +208,7 @@ def checkout(request):
             # otherwise the fall back is a simulated payment so the app still works
             if settings.STRIPE_SECRET_KEY:
                 return redirect(_create_stripe_session(request, order))
-            _complete_order(request, order)   # simulated payment: mark paid + reduce stock + clear cart
+            _complete_order(request, order)   # simulated payment which marks paid, reduces stock and clear cart
             messages.success(request, "Thank you! Your order has been placed (simulated payment).")
             return redirect("store:order_detail", id=order.id)
     else:

@@ -2,7 +2,7 @@
 
 Roles:
   Owner: a Django superuser with full access including the built in /admin/ site.
-  Employee: member of the "Employees" group; uses only our custom store panel.
+  Employee: member of the "Employees" group. Uses only our custom store panel.
   Customer: a logged-in user with no group.
   Guest: anonymous.
 """

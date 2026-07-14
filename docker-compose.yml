@@ -1,11 +1,11 @@
-# This Portainer stack builds the image from the Dockerfile and runs it
-# The environment values are filled in from Portainer's "Environment variables"
+# This is the stack Portainer uses. It builds the image from my Dockerfile and runs it
+# I fill the environment values in from Portainer so none of my secrets live in the code
 services:
   web:
     build: .
     ports:
-      - "8000:8000"        # host:container - the site will be reachable on port 8000
-    restart: unless-stopped
+      - "8000:8000"        # host:container, so the site is reachable on port 8000
+    restart: unless-stopped  # if it ever crashes bring it back up on its own
     environment:
       DEBUG: "False"
       SECRET_KEY: "${SECRET_KEY}"

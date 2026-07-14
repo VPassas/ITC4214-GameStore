@@ -65,6 +65,7 @@
           <div class="mb-2">
             <span class="me-2">Your rating:</span>
             <span id="stars">
+              <!-- stars will be populated by JavaScript -->
               {% for n in "12345" %}
                 <button type="button" class="btn btn-link p-0 fs-4 text-decoration-none star" data-score="{{ forloop.counter }}">☆</button>
               {% endfor %}

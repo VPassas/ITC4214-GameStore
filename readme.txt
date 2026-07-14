@@ -4,6 +4,8 @@ Here I will be explaining the harder to conceive parts of my code. I will also b
 how the website flows to each stage. Specifically parts that are harder to understand just by navigating with
 each account
 
+For credentials and URLS, credentials.txt can be found on the Blackboard submission
+For requirements, you can navigate to requirements.txt on this directory
 
 HOW AN ORDER GOES FROM "PENDING" TO "PAID"
 When you press "Place order" at checkout, we first create the order as "pending" and save
@@ -87,7 +89,7 @@ SECURITY
  - secrets (the Django secret key and the Stripe keys) are read from environment variables and never committed
 
 
-HOW IT'S DEPLOYED
+HOW IT IS DEPLOYED
 The live site runs in a Docker container on a VPS. Inside the container, gunicorn runs the app
 (instead of the development runserver) and WhiteNoise serves the CSS/JS. Settings like DEBUG and
 the keys come from environment variables, so the exact same code runs locally and on the server.

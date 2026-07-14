@@ -1,4 +1,4 @@
-# Things not to copy into the Docker image.
+# I ignore the things Ido not want copied into the Docker image.
 venv/
 __pycache__/
 *.pyc
@@ -7,4 +7,5 @@ staticfiles/
 .git/
 .gitignore
 *.md
+# keep my secrets out of the image
 .env
